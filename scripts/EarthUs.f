@@ -14,9 +14,7 @@ c      parameter (ix=3)		!max function index
       DIMENSION S(-120:120), C(-120:120)
       DIMENSION CORC(in:ix,-nfx:nfx,-nfx:nfx,-nfx:nfx,-nfx:nfx,0:ndx) 
       dimension CORS(in:ix,-nfx:nfx,-nfx:nfx,-nfx:nfx,-nfx:nfx,0:ndx)
-      !DIMENSION COFC(in:ix,-nfx:nfx,-nfx:nfx,-nfx:nfx,-nfx:nfx,0:ndx) !Hugo:useless
-      !dimension COFS(in:ix,-nfx:nfx,-nfx:nfx,-nfx:nfx,-nfx:nfx,0:ndx)
-c      real*8 ratl, ratlp, ratF, ratD, ratnd 
+
 c        !         !         !         !         !         !         !
       pi = 3.14159265358979323D0
       tp = 2 * pi
@@ -37,6 +35,9 @@ c        !         !         !         !         !         !         !
       END IF
 !      write(6,*) ' Samples per angle', ntop, '  Max multiplier', nfreq  
 
+
+c     HUGO  Open output file
+      OPEN(UNIT=10, FILE='Uij.dat',STATUS='REPLACE',ACTION='WRITE')
 C     Store trig functions   
       DEL = TP / NTOP     
       DO  K = -9*NTOP, 9*NTOP
@@ -133,9 +134,6 @@ C     Zero out arrays
       DO  jD = -NFREQ, NFREQ
       CORC(I,jl,jlp,jF,jD,jnd) = 0
       CORS(I,jl,jlp,jF,jD,jnd) = 0
-      !Hugo: useless
-      !COfC(I,jl,jlp,jF,jD,jnd) = 0
-      !COfS(I,jl,jlp,jF,jD,jnd) = 0
       end do 
       end do 
       end do 
@@ -582,64 +580,28 @@ C     Integrate terms.
       SEPS = DSIN(obl) 
       CEPS = DCOS(obl)
 
- !Hugo: useless
-!       DO  jnd = 0, ndx
-!             DO  jl  = -NFREQ, NFREQ 
-!                   DO  jlp = -NFREQ, NFREQ 
-!                         DO  jF  = -NFREQ, NFREQ 
-!                               DO  jD  = -NFREQ, NFREQ 
-!       IF( (jnd.eq.0) .and. (jl.eq.0) .and. (jlp.eq.0) .and. (jF.eq.0) 
-!      c    .and. (jD.eq.0) ) GO TO 1600
-
-!  
-!       FR = ( jnd*ratnd + jl*ratl + jlp*ratlp + jF*ratF + jD*ratD )
-!       cop = ifig * abyc * fr / wzrat	!factor for Oppolzer L to fig 
-!       fr = tp * fr
-!       omcop2 = 1 - cop*cop
-
-!       end do 
-!       end do 
-!       end do 
-!       end do
-!       end do
-!  1600 continue 
 
 
-c      write(6,*) jnd, ratnd, jlp, ratlp, fr 
-c      DO 1590 I = in, ix
-!Hugo: useless
-!       COFS(1,jl,jlp,jF,jD,jnd) =  CORC(1,jl,jlp,jF,jD,jnd) / fr
-!       COFC(1,jl,jlp,jF,jD,jnd) = -CORS(1,jl,jlp,jF,jD,jnd) / fr
-!       COFS(2,jl,jlp,jF,jD,jnd) = ( CORC(2,jl,jlp,jF,jD,jnd) 
-!      a        + (cop/seps)*CORS(3,jl,jlp,jF,jD,jnd) )/ ( fr * omcop2 ) 
-!       COFC(2,jl,jlp,jF,jD,jnd) = (-CORS(2,jl,jlp,jF,jD,jnd) 
-!      a        + (cop/seps)*CORC(3,jl,jlp,jF,jD,jnd) )/ ( fr * omcop2 )
-!       COFS(3,jl,jlp,jF,jD,jnd) = ( CORC(3,jl,jlp,jF,jD,jnd) 
-!      a         - cop*seps*CORS(2,jl,jlp,jF,jD,jnd) )/ ( fr * omcop2 ) 
-!       COFC(3,jl,jlp,jF,jD,jnd) = -( CORS(3,jl,jlp,jF,jD,jnd) 
-!      a         + cop*seps*CORC(2,jl,jlp,jF,jD,jnd) )/ ( fr * omcop2 )
-
-c 1590 CONTINUE
-c      AMP2 = COFC(6,J,JP)**2 + COFS(6,J,JP)**2
-c      IF( AMP2 .GT. AMP2X ) AMP2X = AMP2
-  
  1610 continue
 
 C     WRITE OUT TERMS
-c$$$      if( ix .eq. 3 ) then	!for three Us !Hugo: useless for us 
-c$$$        WRITE(6,1620) 
-c$$$ 1620   format( ' ', 5x, 'l', 2x, 2hl', 1x, 'F', 2x, 'D', 1x, 'node', 
-c$$$     a        5x, ' U1', 10x, 'U2', 10x, 'U3', 7x, 'period', 2x, 
-c$$$     b        'L', 2x, 'l', 1x, 'nod', 1x, 2hL', 1x, 2hl' ) 
-c$$$        WRITE(6,1630) (1.d6*CORC(I,0,0,0,0,0), I=in,ix)
-c$$$ 1630   FORMAT( ' Cons 0  0  0  0  0', 3f12.1 )
+
       if( in .eq. 4 ) then 	!for six UU(a/r)3  ! previously elif, but removed previous condition
-        write(6,1640) 
- 1640   format( ' ', 5x, 'l', 2x, 2hl, 1x, 'F', 2x, 'D', 1x, 'node', 
-     a        4x, 'U11', 5x, 'U12', 5x, 'U13', 6x, 'U22', 6x, 'U23', 
-     b		5x, 'U33', 5x, 'period' ) 
+         write(6,1640)
+         write(10,1640) !Hugo
+c 1640   format( ' ', 5x, 'l', 2x, 2hl, 1x, 'F', 2x, 'D', 1x, 'node', 
+c     a        4x, 'U11', 5x, 'U12', 5x, 'U13', 6x, 'U22', 6x, 'U23', 
+c     b		5x, 'U33', 5x, 'period' ) 
+ 1640   FORMAT( ' ', 4x, 'l', 3x, 'l''', 2x, 'F', 3x, 'D', 1x, 'node', 
+     a        8x, 'U11', 9x, 'U12', 9x, 'U13', 9x, 'U22', 9x, 'U23', 
+     b        9x, 'U33', 4x, 'period' )
         WRITE(6,1650) (1.d6*CORC(I,0,0,0,0,0), I=in,ix)
- 1650   FORMAT( ' Cons 0  0  0  0  0', f9.1, 2f8.1, 2f9.1, f8.1 )
+        !WRITE(10,1650) (1.d6*CORC(I,0,0,0,0,0), I=in,ix) !HUGO
+        WRITE(10,1650) (1.d6*CORC(I,0,0,0,0,0), I=in,ix)
+c 1650   FORMAT( ' Cons 0  0  0  0  0', f9.1, 2f8.1, 2f9.1, f8.1 )
+
+
+ 1650   FORMAT( 'Cons 0   0   0   0   0', 6F12.1 )
       end if
       icterms = 0 
       sqnoise = 0
@@ -663,40 +625,22 @@ c      IF( (jnd.EQ.0) .AND. (jlp.EQ.0) ) GO TO 1750
      a    (abs(corc(in+1,jl,jlp,jF,jD,jnd)) .ge. prtlim ) .or. 
      b    (abs(cors(in+2,jl,jlp,jF,jD,jnd)) .ge. prtlim )  ) then
         icterms = icterms + 1 
-        !Hugo: useless variables
-        !jcapL = jD + jF 
-        !jcapLp = -jD 
-        !jn = jnd - jF
-        if(in.eq.1) then ! Hugo: useless because in==4
-!       WRITE(6,1670) jl, jlp, jF, jD, jnd, 1.d6*corc(1,jl,jlp,jF,jD,jnd), 
-!      a      (1.d6*cors(i,jl,jlp,jF,jD,jnd),I=2,3), PER, jcapL, jl, jn, 
-!      b     jcapLp, jlp
-!       WRITE(6,1680) jl, jlp, jF, jD, jnd, 1.d6*cors(1,jl,jlp,jF,jD,jnd), 
-!      c      (1.d6*corc(i,jl,jlp,jF,jD,jnd),I=2,3), per
-!  1670 FORMAT( ' in ', 5I3,  3F12.1, F11.3, 5I3 )
-!  1680 FORMAT( ' out', 5I3,  3F12.1, F11.3 )
-        else if(in.eq.4) then
-        !Hugo: we can comment semid and diurn which are not used 
-!        semid=-(corc(4,jl,jlp,jF,jD,jnd)-corc(7,jl,jlp,jF,jD,jnd))**2 /8
-!     c		- cors(5,jl,jlp,jF,jD,jnd)**2 /2	!semidiurnal rot accel
-!        diurn= -( cors(6,jl,jlp,jF,jD,jnd)**2 	!diurnal accel
-!     c		+ corc(8,jl,jlp,jF,jD,jnd)**2 ) / 4
 
-c        if((abs(semid).lt.prtlim).and.(abs(diurn).lt.prtlim)) go to 1750
-c      WRITE(6,1710) jl, jlp, jF, jD, jnd, 1.d6*semid, 1.d6*diurn, 
-c     a			0.0, 0.0, 0.0, 0.0, per
+        if(in.eq.4) then
+
       WRITE(6,1710) jl, jlp, jF, jD, jnd,
      c  1.d6*corc(4,jl,jlp,jF,jD,jnd), !U11
      c      (1.d6*cors(i,jl,jlp,jF,jD,jnd),i=in+1,in+2), !U12, U13 
      c	    (1.d6*corc(i,jl,jlp,jF,jD,jnd),i=in+3,ix), ! U22,U23,U33
-     c  PER ! Period 
+     c          PER             ! Period
+      WRITE(10,1710) jl, jlp, jF, jD, jnd,
+     c  1.d6*corc(4,jl,jlp,jF,jD,jnd), !U11
+     c      (1.d6*cors(i,jl,jlp,jF,jD,jnd),i=in+1,in+2), !U12, U13 
+     c	    (1.d6*corc(i,jl,jlp,jF,jD,jnd),i=in+3,ix), ! U22,U23,U33
+     c          PER             ! Period
 
-		!, jcapL, jl, jn, jcapLp, jlp
-c       WRITE(6,1720) jl, jlp, jF, jD, jnd,1.d6*cors(4,jl,jlp,jF,jD,jnd),   !Hugo: cos instead of sin and vice-versa
-c     c (1.d6*corc(i,jl,jlp,jF,jD,jnd),I=5,6), 
-c     c     (1.d6*cors(i,jl,jlp,jF,jD,jnd),I=in+3,ix), PER
- 1710 FORMAT( ' in ', 5I3, f9.1, 2F8.1, 2f9.1, f8.1, F10.1 )
-c 1720 FORMAT( ' out', 5I3, f9.4, 2F8.4, 2f9.4, f8.4, F10.3 )
+c 1710 FORMAT( ' in ', 5I3, f9.1, 2F8.1, 2f9.1, f8.1, F10.1 )
+ 1710 FORMAT( 'in', 5I4, 6F12.1, F10.1 )
         end if
 c        !         !         !         !         !         !         !
         sqnoise = sqnoise + cors(in,jl,jlp,jF,jD,jnd)**2 
@@ -716,5 +660,7 @@ c        !         !         !         !         !         !         !
 
       write(6,*) ' Number of terms ', icterms 
       write(6,*) ' RMS noise in U1 sin', sqrt(sqnoise/icterms) 
-      write(6,*) ' Max and min noise', topnoise, btmnoise 
- 2500 END   
+      write(6,*) ' Max and min noise', topnoise, btmnoise
+      CLOSE(10)
+ 2500 END    
+
